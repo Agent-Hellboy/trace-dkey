@@ -41,3 +41,13 @@ def test_when_keys_found_in_list(test_trace_fixture):
 
 def test_when_keys_not_found_in_list(test_trace_fixture):
     assert test_trace_fixture[5] == []
+
+
+def test_nested_matching_keys():
+    data = {'a': {'a': 1, 'b': {'a': 2}}, 'c': {'a': 3}}
+    assert trace(data, 'a') == [['a'], ['a', 'a'], ['a', 'b', 'a'], ['c', 'a']]
+
+
+def test_nested_matching_keys_in_list():
+    data = {'a': ['a', {'a': {'a': 1}}]}
+    assert trace(data, 'a') == [['a'], ['a', 'a'], ['a', 'a', 'a']]

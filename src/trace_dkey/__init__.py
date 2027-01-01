@@ -22,25 +22,15 @@ def __trace_key(dict_key: Any, dict_value: Any, key: Any, path: List[Union[str, 
 
     path.append(dict_key_value)
     if dict_key_value == key:
-        paths = [path]
-    else:
-        # branch to iterate over list of keys 
-        # this branch will iterate over keys like {'a':1,'b':2,'c':3}
-        if (type(dict_value) == _ast.Dict and len(dict_value.keys) > 0):
-            for i in range(len(dict_value.keys)):
-                # find array of paths inside the ith branch
-                branch_paths = __trace_key(dict_value.keys[i], dict_value.values[i], key, path)
-                paths = [*paths, *branch_paths]
-        
-        # branch to iterate over dict of list 
-        # this branch will iterate over keys like {'a':1,'b':2,'c':[{'d':'e']}} but skip if c value is list of other types ['d','e']
-        if (type(dict_value) == _ast.List):
-            for elt in dict_value.elts:
-                if type(elt) == _ast.Dict:
-                    for i in range(len(elt.keys)):
-                        # find array of paths inside the ith branch
-                        branch_paths = __trace_key(elt.keys[i], elt.values[i], key, path)
-                        paths = [*paths, *branch_paths]
+        paths.append(path)
+
+    # A matching key can itself contain more matches.
+    children = dict_value.elts if isinstance(dict_value, ast.List) else [dict_value]
+    for child in children:
+        if isinstance(child, ast.Dict):
+            for child_key, child_value in zip(child.keys, child.values):
+                paths.extend(__trace_key(child_key, child_value, key, path))
+
     return paths
 
 
